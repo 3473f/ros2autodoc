@@ -1,3 +1,5 @@
+from rclpy.task import Future
+
 # ROS2 node API
 from ros2node.api import (
     get_action_server_info,
@@ -119,6 +121,12 @@ class NodeInterfaceCollector:
         name_to_type_map = {}
         name_to_description_map = {}
         parameter_names = call_list_parameters(node=self.node, node_name=self.node_name)
+        # Humble returns names directly. Jazzy and later return a Future.
+        if isinstance(parameter_names, Future):
+            response = parameter_names.result()
+            parameter_names = response.result.names if response is not None else None
+        if parameter_names is None:
+            raise RuntimeError(f"Could not list parameters for node {self.node_name}")
         sorted_names = sorted(parameter_names)
         resp = call_describe_parameters(
             node=self.node, node_name=self.node_name, parameter_names=sorted_names

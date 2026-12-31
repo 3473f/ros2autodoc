@@ -31,7 +31,6 @@ jobs:
       with:
         target-ros2-distro: ${{ matrix.ros2-version }}
         package-name: ros2autodoc
-        skip-tests: true
     - uses: actions/upload-artifact@v7
       with:
         name: colcon_build_logs
